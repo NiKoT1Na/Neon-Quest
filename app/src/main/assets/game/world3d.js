@@ -20,10 +20,10 @@ function createOcclusion(verts){const grid=new Map(),cell=2;for(let i=0;i<verts.
  function isOccluded(x,y,height=1.25){const [a,b0]=horizontal(x/S,y/S),b=b0*P-height,d=b0*Q;for(const f of nearest(a,b,a,b,d))if(inPoly(a,b,clipDepth(f.v,d+.005).map(flat)))return true;return false}
  return{nearest,isOccluded}}
 
-function create(canvas,battle=false){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});
- const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute vec2 uv;attribute float m;uniform vec2 camera;uniform vec2 span;varying vec3 col;varying vec3 norm;varying vec2 tex;varying vec3 pos;varying float mat;void main(){pos=p;norm=n;col=c;tex=uv;mat=m;vec3 a=p-vec3(camera.x,0.,camera.y);a=vec3(a.x*${C.toFixed(8)}-a.z*${T.toFixed(8)},a.y,a.x*${T.toFixed(8)}+a.z*${C.toFixed(8)});gl_Position=vec4(a.x*2./span.x,(a.y*${Q.toFixed(8)}-a.z*${P})*2./span.y,(-a.z*${Q.toFixed(8)}-a.y*${P})/65.,1.);}`;
- const fs=`precision mediump float;varying vec3 col;varying vec3 norm;varying vec2 tex;varying vec3 pos;varying float mat;uniform sampler2D material;uniform sampler2D village;uniform sampler2D sprite;uniform float loaded;uniform float villageLoaded;uniform float clock;uniform float spriteMode;uniform vec2 camera;float hash(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}void main(){if(spriteMode>.5){vec4 t=texture2D(sprite,tex);if(t.a<.45)discard;gl_FragColor=vec4(t.rgb*col,t.a);return;}vec3 rgb=col;float grain=.80+.20*hash(floor(tex*45.));if(mat>.5&&mat<4.5){vec2 q=vec2(mod(mat-1.,2.),floor((mat-1.)/2.));vec2 st=(q+.012+.976*fract(tex))*.5;vec3 detail=texture2D(material,st).rgb;rgb=mix(rgb*grain,detail*rgb*1.65,loaded*.86);}else if(mat>4.5&&mat<5.5){float ripple=sin(pos.x*5.+pos.z*3.+clock*1.6)*sin(pos.z*7.-clock*1.2);rgb+=vec3(.035,.18,.20)*(.5+.5*ripple);rgb+=vec3(.18,.37,.35)*pow(max(0.,ripple),9.);}else if(mat>6.5&&mat<10.5){float id=mat-7.;vec2 q=vec2(mod(id,2.),floor(id/2.));vec3 detail=texture2D(village,(q+.012+.976*fract(tex))*.5).rgb;rgb=mix(rgb*grain,detail*rgb*1.85,villageLoaded*.90);}else if(mat>5.5&&mat<6.5){gl_FragColor=vec4(rgb,1.);return;}else{rgb*=.92+.08*hash(floor(pos.xz*12.));}float lam=.58+.42*max(0.,dot(normalize(norm),normalize(vec3(-.48,.88,.40))));vec3 light=rgb*lam+vec3(.025,.035,.055);float fog=smoothstep(7.,29.,camera.y-pos.z);gl_FragColor=vec4(mix(light,vec3(.085,.16,.20),fog*.80),1.);}`;
+function create(canvas,battle=false,preferSoftware=false){
+ const gl=preferSoftware?null:canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+ const vs=`attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute vec2 uv;attribute float m;uniform mediump vec2 camera;uniform vec2 span;varying mediump vec3 col;varying mediump vec3 norm;varying mediump vec2 tex;varying mediump vec3 pos;varying mediump float mat;void main(){pos=p;norm=n;col=c;tex=uv;mat=m;vec3 a=p-vec3(camera.x,0.,camera.y);a=vec3(a.x*${C.toFixed(8)}-a.z*${T.toFixed(8)},a.y,a.x*${T.toFixed(8)}+a.z*${C.toFixed(8)});gl_Position=vec4(a.x*2./span.x,(a.y*${Q.toFixed(8)}-a.z*${P})*2./span.y,(-a.z*${Q.toFixed(8)}-a.y*${P})/65.,1.);}`;
+ const fs=`precision mediump float;varying mediump vec3 col;varying mediump vec3 norm;varying mediump vec2 tex;varying mediump vec3 pos;varying mediump float mat;uniform sampler2D material;uniform sampler2D village;uniform sampler2D sprite;uniform float loaded;uniform float villageLoaded;uniform float clock;uniform float spriteMode;uniform mediump vec2 camera;float hash(vec2 x){return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453);}void main(){if(spriteMode>.5){vec4 t=texture2D(sprite,tex);if(t.a<.45)discard;gl_FragColor=vec4(t.rgb*col,t.a);return;}vec3 rgb=col;float grain=.80+.20*hash(floor(tex*45.));if(mat>.5&&mat<4.5){vec2 q=vec2(mod(mat-1.,2.),floor((mat-1.)/2.));vec2 st=(q+.012+.976*fract(tex))*.5;vec3 detail=texture2D(material,st).rgb;rgb=mix(rgb*grain,detail*rgb*1.65,loaded*.86);}else if(mat>4.5&&mat<5.5){float ripple=sin(pos.x*5.+pos.z*3.+clock*1.6)*sin(pos.z*7.-clock*1.2);rgb+=vec3(.035,.18,.20)*(.5+.5*ripple);rgb+=vec3(.18,.37,.35)*pow(max(0.,ripple),9.);}else if(mat>6.5&&mat<10.5){float id=mat-7.;vec2 q=vec2(mod(id,2.),floor(id/2.));vec3 detail=texture2D(village,(q+.012+.976*fract(tex))*.5).rgb;rgb=mix(rgb*grain,detail*rgb*1.85,villageLoaded*.90);}else if(mat>5.5&&mat<6.5){gl_FragColor=vec4(rgb,1.);return;}else{rgb*=.92+.08*hash(floor(pos.xz*12.));}float lam=.58+.42*max(0.,dot(normalize(norm),normalize(vec3(-.48,.88,.40))));vec3 light=rgb*lam+vec3(.025,.035,.055);float fog=smoothstep(7.,29.,camera.y-pos.z);gl_FragColor=vec4(mix(light,vec3(.085,.16,.20),fog*.80),1.);}`;
  function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
  let prog,loc,buf,dyn;if(gl){prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
  loc={};for(const k of ['p','n','c','uv','m'])loc[k]=gl.getAttribLocation(prog,k);for(const k of ['camera','span','material','village','sprite','loaded','villageLoaded','clock','spriteMode'])loc[k]=gl.getUniformLocation(prog,k);
@@ -113,7 +113,7 @@ function create(canvas,battle=false){
  gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.075,.15,.20,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(prog);gl.uniform2f(loc.camera,cx,cz);gl.uniform2f(loc.span,spanX,spanY);gl.uniform1f(loc.loaded,loaded);gl.uniform1f(loc.clock,time/1000);gl.uniform1f(loc.spriteMode,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,terrain);gl.uniform1i(loc.material,0);gl.uniform1i(loc.sprite,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,villageTex);gl.uniform1i(loc.village,2);gl.uniform1f(loc.villageLoaded,villageLoaded);attrs(buf);gl.drawArrays(gl.TRIANGLES,0,count);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);actors.slice().sort((a,b)=>a.y-b.y).forEach(drawBillboard);gl.disable(gl.BLEND);
  }
- return{render,project,inverse,canvas,triangleCount:count/3,isOccluded:occlusion.isOccluded};
+ return{render,project,inverse,canvas,triangleCount:count/3,isOccluded:occlusion.isOccluded,isLost:()=>gl.isContextLost()};
 }
 /* CPU projection of the same 3D mesh for browsers without a GPU context. */
 function software(canvas,battle,verts,occlusion){
@@ -121,9 +121,9 @@ function software(canvas,battle,verts,occlusion){
  const back=document.createElement('canvas');back.width=1920;back.height=1080;const BW=back.width,BH=back.height,bg=back.getContext('2d');
  let cx=12,cz=7,spanX=23.4,spanY=13.1625,cacheX=Infinity,cacheZ=Infinity,dirty=true;
  const material=new Image(),ground=document.createElement('canvas');ground.width=ground.height=512;let groundPattern=null;const patterns={};
- material.onload=()=>{const g=ground.getContext('2d');g.drawImage(material,0,0,material.naturalWidth/2,material.naturalHeight/2,0,0,512,512);groundPattern=bg.createPattern(ground,'repeat');for(let m=1;m<=4;m++){const tile=document.createElement('canvas');tile.width=tile.height=256;tile.getContext('2d').drawImage(material,(m-1)%2*material.naturalWidth/2,Math.floor((m-1)/2)*material.naturalHeight/2,material.naturalWidth/2,material.naturalHeight/2,0,0,256,256);const pat=bg.createPattern(tile,'repeat');if(pat?.setTransform)pat.setTransform(new DOMMatrix().scale(m===3?.3:.21));patterns[m]=pat;}dirty=true};
+ material.onload=()=>{const g=ground.getContext('2d');g.drawImage(material,0,0,material.naturalWidth/2,material.naturalHeight/2,0,0,512,512);groundPattern=bg.createPattern(ground,'repeat');for(let m=1;m<=4;m++){const tile=document.createElement('canvas');tile.width=tile.height=256;tile.getContext('2d').drawImage(material,(m-1)%2*material.naturalWidth/2,Math.floor((m-1)/2)*material.naturalHeight/2,material.naturalWidth/2,material.naturalHeight/2,0,0,256,256);const pat=bg.createPattern(tile,'repeat');if(pat?.setTransform&&typeof DOMMatrix==='function')pat.setTransform(new DOMMatrix().scale(m===3?.3:.21));patterns[m]=pat;}dirty=true};
  material.src='assets/terrain-materials.webp';
- const villageArt=new Image();villageArt.onload=()=>{for(let m=7;m<=10;m++){const tile=document.createElement('canvas');tile.width=tile.height=256;tile.getContext('2d').drawImage(villageArt,(m-7)%2*villageArt.naturalWidth/2,Math.floor((m-7)/2)*villageArt.naturalHeight/2,villageArt.naturalWidth/2,villageArt.naturalHeight/2,0,0,256,256);const pat=bg.createPattern(tile,'repeat');if(pat?.setTransform)pat.setTransform(new DOMMatrix().scale(m===7?.25:m===10?.55:.42));patterns[m]=pat;}dirty=true};villageArt.src='assets/village-materials.webp';
+ const villageArt=new Image();villageArt.onload=()=>{for(let m=7;m<=10;m++){const tile=document.createElement('canvas');tile.width=tile.height=256;tile.getContext('2d').drawImage(villageArt,(m-7)%2*villageArt.naturalWidth/2,Math.floor((m-7)/2)*villageArt.naturalHeight/2,villageArt.naturalWidth/2,villageArt.naturalHeight/2,0,0,256,256);const pat=bg.createPattern(tile,'repeat');if(pat?.setTransform&&typeof DOMMatrix==='function')pat.setTransform(new DOMMatrix().scale(m===7?.25:m===10?.55:.42));patterns[m]=pat;}dirty=true};villageArt.src='assets/village-materials.webp';
  const spriteLayer=document.createElement('canvas');const sc=spriteLayer.getContext('2d');
 
  function project(x,y,height=0){const [u,v]=horizontal(x/S-cx,y/S-cz);return{x:W/2+u*W/spanX,y:H/2+(v*P-height*Q)*H/spanY}}
@@ -147,7 +147,7 @@ function software(canvas,battle,verts,occlusion){
  for(const f of faces){if(!drawnPond&&f.v.some(p=>p[1]>.13)){drawPond();drawnPond=true}const p=f.v.map(v=>{const [u,y]=flat(v);return{x:BW/2+(u-cacheU)*k,y:BH/2+(y-cacheV*P)*ky}});if(p.every(a=>a.x<-2)||p.every(a=>a.x>BW+2)||p.every(a=>a.y<-2)||p.every(a=>a.y>BH+2))continue;
  bg.beginPath();bg.moveTo(p[0].x,p[0].y);bg.lineTo(p[1].x,p[1].y);bg.lineTo(p[2].x,p[2].y);bg.closePath();bg.fillStyle=f.c;bg.fill();const detail=patterns[f.mat]||(f.mat===0&&f.v[0][1]>1.5?patterns[1]:null);if(detail){bg.globalAlpha=f.mat===0?.28:f.mat===7?.47:.76;
  // Affine material coordinates for planar architecture.
- if([3,4,8,9].includes(f.mat)&&detail.setTransform){const [u0,v0]=f.uv[0].map(v=>v*256),[u1,v1]=f.uv[1].map(v=>v*256),[u2,v2]=f.uv[2].map(v=>v*256),du=u1-u0,dv=v1-v0,eu=u2-u0,ev=v2-v0,det=du*ev-dv*eu;if(Math.abs(det)>.001){const ax=((p[1].x-p[0].x)*ev-(p[2].x-p[0].x)*dv)/det,ay=((p[1].y-p[0].y)*ev-(p[2].y-p[0].y)*dv)/det,bx=((p[2].x-p[0].x)*du-(p[1].x-p[0].x)*eu)/det,by=((p[2].y-p[0].y)*du-(p[1].y-p[0].y)*eu)/det;if(Math.abs(ax*by-ay*bx)>.000001)detail.setTransform(new DOMMatrix([ax,ay,bx,by,p[0].x-ax*u0-bx*v0,p[0].y-ay*u0-by*v0]));}}
+ if([3,4,8,9].includes(f.mat)&&detail.setTransform&&typeof DOMMatrix==='function'){const [u0,v0]=f.uv[0].map(v=>v*256),[u1,v1]=f.uv[1].map(v=>v*256),[u2,v2]=f.uv[2].map(v=>v*256),du=u1-u0,dv=v1-v0,eu=u2-u0,ev=v2-v0,det=du*ev-dv*eu;if(Math.abs(det)>.001){const ax=((p[1].x-p[0].x)*ev-(p[2].x-p[0].x)*dv)/det,ay=((p[1].y-p[0].y)*ev-(p[2].y-p[0].y)*dv)/det,bx=((p[2].x-p[0].x)*du-(p[1].x-p[0].x)*eu)/det,by=((p[2].y-p[0].y)*du-(p[1].y-p[0].y)*eu)/det;if(Math.abs(ax*by-ay*bx)>.000001)detail.setTransform(new DOMMatrix([ax,ay,bx,by,p[0].x-ax*u0-bx*v0,p[0].y-ay*u0-by*v0]));}}
  bg.fillStyle=detail;bg.fill();bg.globalAlpha=1;bg.globalAlpha=f.mat===7?.40:.26;bg.fillStyle=f.c;bg.fill();bg.globalAlpha=1; }
  // A subpixel edge closes the tiny raster seams between adjacent triangles.
  bg.strokeStyle=f.c;bg.lineWidth=.25;bg.stroke();
@@ -173,5 +173,32 @@ function software(canvas,battle,verts,occlusion){
  }
  return{render,project,inverse,canvas,triangleCount:faces.length,software:true,isOccluded:occlusion.isOccluded}
 }
-globalThis.Neon3D={obstacles,depthOf,clipDepth,createOcclusion,create(canvas,battle){try{return create(canvas,battle)}catch(e){console.warn('3D no disponible:',e);return null}}};
+// Both backends use the same mesh, depth projection, collisions and sprite occlusion.
+ // Android/touch defaults to the cached CPU projection; it does not depend on WebGL drivers.
+ function compatibleDevice(){return !!(globalThis.matchMedia?.('(pointer: coarse)')?.matches||/Android|iPhone|iPad|iPod/i.test(globalThis.navigator?.userAgent||''))}
+ function freshCanvas(canvas){const c=document.createElement('canvas');c.width=canvas.width||W;c.height=canvas.height||H;return c}
+ function safeCreate(canvas,battle=false,options={}){
+  const preferSoftware=options.preferSoftware??compatibleDevice();
+  let active=null;
+  try{active=create(canvas,battle,preferSoftware)}catch(e){console.warn('WebGL no disponible; usando geometría 3D compatible.',e)}
+  // A canvas which acquired WebGL cannot acquire a 2D context: always allocate a new canvas on failure.
+  const fallback=()=>{const result=create(freshCanvas(canvas),battle,true);if(!result)throw Error('No hay contexto de dibujo compatible');return result};
+  if(!active){try{active=fallback()}catch(e){console.error('No se pudo iniciar el escenario 3D:',e);return null}}
+  let contextLost=false;
+  active.canvas.addEventListener?.('webglcontextlost',e=>{e.preventDefault();contextLost=true});
+  return{
+   get canvas(){return active.canvas},
+   get software(){return !!active.software},
+   get triangleCount(){return active.triangleCount},
+   get mode(){return active.software?'3D COMPAT':'3D GPU'},
+   project(...args){return active.project(...args)},
+   inverse(...args){return active.inverse(...args)},
+   isOccluded(...args){return active.isOccluded(...args)},
+   render(args){
+    try{if(!active.software&&(contextLost||active.isLost?.()))throw Error('Contexto WebGL perdido');active.render(args)}
+    catch(e){if(active.software)throw e;console.warn('Recuperando escena con geometría 3D compatible.',e);active=fallback();active.render(args)}
+   }
+  };
+ }
+ globalThis.Neon3D={obstacles,depthOf,clipDepth,createOcclusion,create:safeCreate,compatibleDevice};
 })();

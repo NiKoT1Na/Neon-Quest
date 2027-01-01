@@ -76,7 +76,7 @@
 <div class="crawl-window"><div class="crawl" id="characterStoryCrawl"></div></div><div class="cinematic-controls"><span id="storyProgress"></span><button id="nextStory">SIGUIENTE →</button></div>
 </section>
 <section aria-label="Exploración de prueba" class="prototype-screen" id="exploreScreen" style="display:none">
-  <div class="prototype-top"><span>CLARO DE NEÓN</span><span class="desktop-keys">W A S D · MOVER</span><span id="worldParty">PARTY · 1</span><span id="worldHp">PV</span></div>
+  <div class="prototype-top"><span>CLARO DE NEÓN</span><span class="desktop-keys">W A S D · MOVER</span><span id="worldParty">PARTY · 1</span><span id="worldRenderMode" title="Motor gráfico activo">3D</span><span id="worldHp">PV</span></div>
   <div class="world-viewport"><canvas id="exploreCanvas" width="960" height="540" aria-label="Claro de Neón: mapa de exploración"></canvas></div>
   <div class="world-actions"><button type="button" class="mobile-interact" id="mobileInteract" aria-label="Interactuar con Jenna">✦ INTERACTUAR</button>
   <button type="button" class="join-toggle" id="joinToggle" aria-pressed="false" hidden>JOIN: OFF</button></div>
@@ -155,8 +155,8 @@
   <div id="toolsStatus" role="status" hidden></div>
 </div>
 <script src="audio.js"></script>
-<script src="sprites.js"></script>
-<script src="world3d.js"></script>
-<script src="game.js"></script>
+<script src="sprites.js?v=neon-3d-mobile-2"></script>
+<script src="world3d.js?v=neon-3d-mobile-2"></script>
+<script src="game.js?v=neon-3d-mobile-2"></script>
 <div id="rotateHint"><strong>Gira tu teléfono</strong><span>Neon Quest se juega en horizontal.</span></div>
 </body></html>

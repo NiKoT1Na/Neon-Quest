@@ -90,7 +90,6 @@ function calcularDanioRecibidoPorTipo(danioEntrante,tipo,estadisticasObjetivo){i
 const jennaStandingSrc='assets/sprite-19.png';const jennaStanding=new Image();jennaStanding.src=jennaStandingSrc;
 const WORLD={width:1280,height:720,viewWidth:960,viewHeight:540,spawn:{x:300,y:525},jenna:{x:540,y:370},dummy:{x:890,y:440},bounds:{left:100,right:1165,top:210,bottom:630},obstacles:[{x:1040,y:505,w:140,h:125},{x:967,y:555,w:83,h:75},...(globalThis.Neon3D?.obstacles||[])]};
 let jennaX=WORLD.jenna.x,jennaY=WORLD.jenna.y,dummyX=WORLD.dummy.x,dummyY=WORLD.dummy.y,jennaGreetingUntil=0;
-const forestMap=new Image();forestMap.src='assets/forest-map.webp';
 const exploreCanvas=$('exploreCanvas');exploreCtx=exploreCanvas.getContext('2d');
 const frameImages={};Object.entries(ph4ntomFrames).forEach(([key,src])=>{const im=new Image();im.src=src;frameImages[key]=im});
 let cameraX=0,cameraY=0,faceLeft=false,lastWorldTime=0,worldNoticeUntil=0,worldNotice='',facing='down';
@@ -98,7 +97,7 @@ const world3DCanvas=document.createElement('canvas');world3DCanvas.width=960;wor
 const world3D=globalThis.Neon3D?.create(world3DCanvas)||null;
 let battle3D=null,joy={x:0,y:0};
 function battleFrame(who,index,fallback){return globalThis.NeonSprites?.frame(who==='jenna'?'Jenna':'Nikotina',index)||fallback}
-function updateBattleEnvironment(){const c=$('battleEnvironment');if(!battle3D)battle3D=globalThis.Neon3D?.create(c,true)||null;if(battle3D){battle3D.render({time:performance.now()});c.hidden=false;setTimeout(()=>{if($('battleScreen').style.display==='flex')battle3D.render({time:performance.now()})},700)}else c.hidden=true}
+function updateBattleEnvironment(){const c=$('battleEnvironment');if(!battle3D){const source=document.createElement('canvas');source.width=c.width;source.height=c.height;battle3D=globalThis.Neon3D?.create(source,true)||null}if(battle3D){const draw=()=>{battle3D.render({time:performance.now()});c.getContext('2d').drawImage(battle3D.canvas,0,0,c.width,c.height)};draw();c.hidden=false;setTimeout(()=>{if($('battleScreen').style.display==='flex')draw()},700)}else c.hidden=true}
 
 function configureWorld(){exploreCanvas.width=WORLD.viewWidth;exploreCanvas.height=WORLD.viewHeight;heroX=WORLD.spawn.x;heroY=WORLD.spawn.y;jennaX=WORLD.jenna.x;jennaY=WORLD.jenna.y;dummyX=WORLD.dummy.x;dummyY=WORLD.dummy.y;lastWorldTime=0;updateCamera()}
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
@@ -119,14 +118,16 @@ function runExploration(time=performance.now()){
  const actors=[{x:heroX,y:heroY,sheet:'Nikotina',frame:globalThis.NeonSprites?.pose(facing,moving,phase)||0,img:frameImages[key],height:74,flip:faceLeft}];
  if(!joinActive)actors.push({x:jennaX,y:jennaY,sheet:'Jenna',frame:Math.floor(time/250)%4,img:jennaStanding,height:76,label:'JENNA',color:'#ffdaa0'});
  actors.push({x:dummyX,y:dummyY,img:dummyAvatar,height:78,label:ENEMY_STATS.trainingDummy.hp>0?'DUMMY':'DUMMY · INACTIVO',color:'#f2cec0',dim:ENEMY_STATS.trainingDummy.hp<=0});
- if(world3D){world3D.render({x:heroX,y:heroY,actors,time});ctx.drawImage(world3D.canvas,0,0,w,h);
+ if(world3D){world3D.render({x:heroX,y:heroY,actors,time});ctx.drawImage(world3D.canvas,0,0,w,h);const mode=$('worldRenderMode');if(mode&&mode.textContent!==world3D.mode)mode.textContent=world3D.mode;
   // Position labels on the same projection used for the 3D billboard planes.
   for(const a of actors){if(!a.label||world3D.isOccluded?.(a.x,a.y))continue;const p=world3D.project(a.x,a.y);actorLabel(ctx,a.label,p.x,p.y+17,a.color)}
   if(!joinActive&&Math.hypot(heroX-jennaX,heroY-jennaY)<100&&!world3D.isOccluded?.(jennaX,jennaY)){const p=world3D.project(jennaX,jennaY,1.95);actorLabel(ctx,'HABLAR',p.x,p.y-10,'#fff0b0')}
  }else{
-  ctx.save();ctx.translate(-Math.round(cameraX),-Math.round(cameraY));ctx.imageSmoothingEnabled=false;
-  if(forestMap.complete&&forestMap.naturalWidth)ctx.drawImage(forestMap,0,0,WORLD.width,WORLD.height);else{ctx.fillStyle='#294e40';ctx.fillRect(0,0,WORLD.width,WORLD.height)}
-  actors.sort((a,b)=>a.y-b.y).forEach(a=>{drawActor(ctx,a.img,a.x,a.y,a.height,a.flip,a.dim);if(a.label)actorLabel(ctx,a.label,a.x,a.y+16,a.color)});ctx.restore()
+  // Do not silently return to the obsolete flat map: expose a clear loading error.
+  ctx.fillStyle='#112b30';ctx.fillRect(0,0,w,h);
+  ctx.textAlign='center';ctx.fillStyle='#e0f8eb';ctx.font='bold 24px monospace';ctx.fillText('No se pudo iniciar el escenario 3D',w/2,h/2);
+  ctx.font='16px monospace';ctx.fillText('Recarga la página o abre el juego en otro navegador.',w/2,h/2+35);
+  if($('worldRenderMode'))$('worldRenderMode').textContent='3D ERROR';return;
  }
  for(let i=0;i<20;i++){const x=20+(i*193+117)%920+Math.sin(time/1200+i)*12,y=70+(i*109+180)%450+Math.cos(time/1500+i)*6;ctx.globalAlpha=.22+.30*(1+Math.sin(time/400+i))*.5;ctx.fillStyle=i%3?'#d8ffab':'#cda4ff';ctx.fillRect(Math.round(x),Math.round(y),2,2)}ctx.globalAlpha=1;
  $('worldParty').textContent='PARTY · '+(joinActive?2:1);$('worldHp').textContent='PV '+PARTY_VITALS.phantom.currentHp+'/'+PARTY_VITALS.phantom.maxHp;
