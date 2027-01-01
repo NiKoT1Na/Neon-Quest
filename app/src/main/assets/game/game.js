@@ -88,7 +88,7 @@ function calcularDanioMagico(danioEntrante,magia,defensa){const dano=Math.max(0,
 // Punto central de aplicación: cada ataque debe elegir un único tipo de daño para evitar reducciones dobles.
 function calcularDanioRecibidoPorTipo(danioEntrante,tipo,estadisticasObjetivo){if(tipo==='magico')return calcularDanioMagico(danioEntrante,estadisticasObjetivo.magia,estadisticasObjetivo.defensa);if(tipo==='fisico')return calcularDanioRecibido(danioEntrante,estadisticasObjetivo.defensa);throw new TypeError('Tipo de daño no reconocido: '+tipo);}
 const jennaStandingSrc='assets/sprite-19.png';const jennaStanding=new Image();jennaStanding.src=jennaStandingSrc;
-const WORLD={width:1280,height:720,viewWidth:960,viewHeight:540,spawn:{x:300,y:525},jenna:{x:540,y:370},dummy:{x:890,y:440},bounds:{left:100,right:1165,top:210,bottom:630},obstacles:[{x:1040,y:505,w:140,h:125},{x:967,y:555,w:83,h:75}]};
+const WORLD={width:1280,height:720,viewWidth:960,viewHeight:540,spawn:{x:300,y:525},jenna:{x:540,y:370},dummy:{x:890,y:440},bounds:{left:100,right:1165,top:210,bottom:630},obstacles:[{x:1040,y:505,w:140,h:125},{x:967,y:555,w:83,h:75},...(globalThis.Neon3D?.obstacles||[])]};
 let jennaX=WORLD.jenna.x,jennaY=WORLD.jenna.y,dummyX=WORLD.dummy.x,dummyY=WORLD.dummy.y,jennaGreetingUntil=0;
 const forestMap=new Image();forestMap.src='assets/forest-map.webp';
 const exploreCanvas=$('exploreCanvas');exploreCtx=exploreCanvas.getContext('2d');
@@ -121,8 +121,8 @@ function runExploration(time=performance.now()){
  actors.push({x:dummyX,y:dummyY,img:dummyAvatar,height:78,label:ENEMY_STATS.trainingDummy.hp>0?'DUMMY':'DUMMY · INACTIVO',color:'#f2cec0',dim:ENEMY_STATS.trainingDummy.hp<=0});
  if(world3D){world3D.render({x:heroX,y:heroY,actors,time});ctx.drawImage(world3D.canvas,0,0,w,h);
   // Position labels on the same projection used for the 3D billboard planes.
-  for(const a of actors){if(!a.label)continue;const p=world3D.project(a.x,a.y);actorLabel(ctx,a.label,p.x,p.y+17,a.color)}
-  if(!joinActive&&Math.hypot(heroX-jennaX,heroY-jennaY)<100){const p=world3D.project(jennaX,jennaY,1.95);actorLabel(ctx,'HABLAR',p.x,p.y-10,'#fff0b0')}
+  for(const a of actors){if(!a.label||world3D.isOccluded?.(a.x,a.y))continue;const p=world3D.project(a.x,a.y);actorLabel(ctx,a.label,p.x,p.y+17,a.color)}
+  if(!joinActive&&Math.hypot(heroX-jennaX,heroY-jennaY)<100&&!world3D.isOccluded?.(jennaX,jennaY)){const p=world3D.project(jennaX,jennaY,1.95);actorLabel(ctx,'HABLAR',p.x,p.y-10,'#fff0b0')}
  }else{
   ctx.save();ctx.translate(-Math.round(cameraX),-Math.round(cameraY));ctx.imageSmoothingEnabled=false;
   if(forestMap.complete&&forestMap.naturalWidth)ctx.drawImage(forestMap,0,0,WORLD.width,WORLD.height);else{ctx.fillStyle='#294e40';ctx.fillRect(0,0,WORLD.width,WORLD.height)}
@@ -190,7 +190,7 @@ $('dummyCurrentHp').addEventListener('change',e=>{clampNumericInput(e.target,0,E
 $('dummyMaxHp').addEventListener('input',e=>clampNumericInput(e.target,1,Number.MAX_SAFE_INTEGER));
 $('dummyMaxHp').addEventListener('change',e=>{clampNumericInput(e.target,1,Number.MAX_SAFE_INTEGER);if(e.target.value==='')e.target.value=String(ENEMY_STATS.trainingDummy.maxHp);applyDummyMaxHp(e.target.value)});
 $('dummyHeal').addEventListener('click',healDummy);$('dummyReset').addEventListener('click',resetDummyWithConfirmation);$('dummyEditorClose').addEventListener('click',closeDummyEditor);$('dummyEditorOverlay').addEventListener('click',e=>{if(e.target===$('dummyEditorOverlay'))closeDummyEditor()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dummyEditorOverlay').hidden){e.preventDefault();closeDummyEditor()}});
-function hitDummy(e){if(world3D){const r=exploreCanvas.getBoundingClientRect(),px=(e.clientX-r.left)*960/r.width,py=(e.clientY-r.top)*540/r.height,p=world3D.project(dummyX,dummyY);return Math.abs(px-p.x)<=45&&py>=p.y-88&&py<=p.y+18}const {x,y}=worldPoint(e);return Math.abs(x-dummyX)<=42&&Math.abs(y-(dummyY-30))<=58}
+function hitDummy(e){if(world3D){if(world3D.isOccluded?.(dummyX,dummyY))return false;const r=exploreCanvas.getBoundingClientRect(),px=(e.clientX-r.left)*960/r.width,py=(e.clientY-r.top)*540/r.height,p=world3D.project(dummyX,dummyY);return Math.abs(px-p.x)<=45&&py>=p.y-88&&py<=p.y+18}const {x,y}=worldPoint(e);return Math.abs(x-dummyX)<=42&&Math.abs(y-(dummyY-30))<=58}
 $('exploreCanvas').addEventListener('pointermove',e=>{const hit=hitDummy(e);e.currentTarget.classList.toggle('dummy-hover',hit);e.currentTarget.title=hit?'Clic para configurar el Dummy':''});$('exploreCanvas').addEventListener('pointerdown',e=>{if(inBattle||dummyEditorOpen||$('exploreScreen').style.display!=='flex')return;if(hitDummy(e)){e.preventDefault();e.stopPropagation();openDummyEditor()}else if(!joinActive&&Math.abs(x-jennaX)<=42&&Math.abs(y-(jennaY-30))<=58){e.preventDefault();interactWithJenna()}});
 for(const id of ['battlePower','battleItem','battleFlee']){$(id).disabled=true;$(id).title='Todavía no disponible'}
 $('battleAttack').addEventListener('click',performBasicAttack);$('battleBlock').addEventListener('click',performBlock);$('battlePower').addEventListener('click',()=>usePlaceholderCommand('PODER'));$('battleItem').addEventListener('click',()=>usePlaceholderCommand('ITEM'));$('battleFlee').addEventListener('click',()=>usePlaceholderCommand('HUIR'));
