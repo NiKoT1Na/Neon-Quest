@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="mobile.css">
 <link rel="stylesheet" href="landscape.css">
+<link rel="stylesheet" href="audio.css">
+<link rel="stylesheet" href="world3d.css">
 </head>
 <body>
 <section aria-label="Pantalla de título. Pulsa cualquier tecla para comenzar" class="title-screen" id="titleScreen" tabindex="0">
@@ -79,12 +81,7 @@
   <div class="world-actions"><button type="button" class="mobile-interact" id="mobileInteract" aria-label="Interactuar con Jenna">✦ INTERACTUAR</button>
   <button type="button" class="join-toggle" id="joinToggle" aria-pressed="false" hidden>JOIN: OFF</button></div>
   <div class="join-notice" id="joinNotice" role="status" aria-live="polite" hidden>Jenna se ha unido a tu party</div>
-  <div class="mobile-dpad" id="mobileDpad" aria-label="Controles táctiles de movimiento">
-    <button type="button" class="dpad-btn dpad-up" data-move="w" aria-label="Mover arriba">▲</button>
-    <button type="button" class="dpad-btn dpad-left" data-move="a" aria-label="Mover izquierda">◀</button>
-    <button type="button" class="dpad-btn dpad-down" data-move="s" aria-label="Mover abajo">▼</button>
-    <button type="button" class="dpad-btn dpad-right" data-move="d" aria-label="Mover derecha">▶</button>
-  </div>
+  <div id="mobileJoystick" role="application" aria-label="Joystick de movimiento"><div id="joystickKnob"></div></div>
   <div class="prototype-help world-objective" id="worldObjective">Encuentra a Jenna</div>
   <section class="dummy-editor-overlay" id="dummyEditorOverlay" role="dialog" aria-modal="true" aria-labelledby="dummyEditorTitle" hidden>
     <div class="dummy-editor-panel">
@@ -113,6 +110,7 @@
   <div class="prototype-top"><span>ENCUENTRO · DUMMY</span><span id="roundLabel">RONDA 1</span></div>
   <div class="battle-layout">
   <div class="battle-arena" id="battleArena">
+    <canvas id="battleEnvironment" width="960" height="540" aria-hidden="true"></canvas>
     <div class="battle-unit hero-unit active-turn" id="phantomBattleUnit"><img id="battleHeroSprite" alt="Ph4ntom ejecutando un ataque básico"/><div class="battle-unit-name">PH4NTOM</div><div class="battle-hp-text" id="heroHpText">950 / 950</div><div class="battle-hp"><span id="heroHpBar"></span></div><div class="turn-tag">TURNO</div></div>
     <div class="battle-unit jenna-battle-unit" id="jennaBattleUnit" hidden><img id="battleJennaSprite" alt="Jenna, arquera de fuego"/><div class="battle-unit-name">JENNA</div><div class="battle-hp-text" id="jennaHpText">850 / 850</div><div class="battle-hp"><span id="jennaHpBar"></span></div><div class="turn-tag">TURNO</div></div>
     
@@ -138,6 +136,27 @@
 
 
 <img id="dummyAvatarAsset" alt="" aria-hidden="true" style="display:none" src="assets/dummy-chibi.webp">
+<div id="gameTools" aria-label="Ajustes de juego">
+  <button id="audioToggle" type="button" aria-label="Ajustes de sonido" title="Sonido" aria-expanded="false" aria-controls="audioPanel">
+    <svg viewBox="0 0 24 24" class="sound-icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+    <svg viewBox="0 0 24 24" class="muted-icon" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></svg>
+  </button>
+  <button id="fullscreenToggle" type="button" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false">
+    <svg viewBox="0 0 24 24" class="enter-icon" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/></svg>
+    <svg viewBox="0 0 24 24" class="exit-icon" aria-hidden="true"><path d="M3 9h6V3m12 6h-6V3M9 21v-6H3m12 6v-6h6"/></svg>
+  </button>
+  <section id="audioPanel" hidden aria-label="Volumen">
+    <div class="audio-head">SONIDO<button type="button" id="audioClose" aria-label="Cerrar ajustes">×</button></div>
+    <label for="musicVolume">Música <span id="musicPercent"></span></label>
+    <input type="range" id="musicVolume" min="0" max="100" step="1">
+    <label for="effectsVolume">Efectos <span id="effectsPercent"></span></label>
+    <input type="range" id="effectsVolume" min="0" max="100" step="1">
+  </section>
+  <div id="toolsStatus" role="status" hidden></div>
+</div>
+<script src="audio.js"></script>
+<script src="sprites.js"></script>
+<script src="world3d.js"></script>
 <script src="game.js"></script>
 <div id="rotateHint"><strong>Gira tu teléfono</strong><span>Neon Quest se juega en horizontal.</span></div>
 </body></html>

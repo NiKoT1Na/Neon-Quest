@@ -1,0 +1,18 @@
+#gameTools{position:fixed;z-index:11000;top:max(8px,env(safe-area-inset-top));right:max(9px,env(safe-area-inset-right));display:flex;gap:6px;align-items:center;color:#e2fff2;font:600 13px system-ui,sans-serif}
+#gameTools button{box-sizing:border-box;background:#102420ed;border:1px solid #729c8d;border-radius:5px;color:#e2ffed;min-width:40px;height:38px;padding:7px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 #06110d;touch-action:manipulation}
+#gameTools button:focus-visible{outline:2px solid #f9dc91}
+#gameTools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#gameTools .exit-icon,#gameTools .muted-icon{display:none}
+#gameTools .is-full .enter-icon,#gameTools .is-muted .sound-icon{display:none}
+#gameTools .is-full .exit-icon,#gameTools .is-muted .muted-icon{display:block}
+#gameTools #audioPanel{position:absolute;top:46px;right:0;width:246px;max-width:90vw;border:1px solid #80b5a0;border-radius:7px;background:#102721fa;padding:13px;box-shadow:0 8px 28px #010907aa}
+#gameTools [hidden]{display:none!important}
+#gameTools .audio-head{display:flex;justify-content:space-between;align-items:center;color:#f1dca2;letter-spacing:.08em;margin-bottom:9px}
+#gameTools .audio-head button{min-width:28px;height:28px;padding:3px;font-size:16px}
+#gameTools label{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-top:9px}
+#gameTools input{width:100%;accent-color:#b1d28d;min-height:26px;cursor:pointer}
+#toolsStatus{position:absolute;top:46px;right:0;width:260px;max-width:85vw;background:#102721f5;border:1px solid #80b5a0;border-radius:6px;padding:10px;line-height:1.4}
+#exploreScreen .prototype-top{right:max(102px,calc(env(safe-area-inset-right) + 96px))}
+.battle-screen .prototype-top{padding-right:91px;min-height:39px}
+.intro-screen .intro-top,.character-story-screen .intro-top{right:max(103px,calc(env(safe-area-inset-right) + 96px))}
+#rotateHint{z-index:12000}

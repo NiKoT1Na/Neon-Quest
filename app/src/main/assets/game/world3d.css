@@ -1,0 +1,11 @@
+#mobileJoystick{position:absolute;z-index:5;left:max(19px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;border:2px solid #9de9cf8c;background:radial-gradient(circle,#173e3966 0 35%,#0c201caa 36% 63%,#2a6c5966 64% 66%,#071b18aa 67%);box-shadow:0 0 22px #65f2d638,inset 0 0 12px #071211b0;touch-action:none;user-select:none;display:none;align-items:center;justify-content:center}
+#mobileJoystick::before{content:'';position:absolute;inset:8px;border:1px dashed #a8e8c64c;border-radius:50%;pointer-events:none}
+#joystickKnob{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#c2ffe2 0%,#5bac91 18%,#225d4f 58%,#0d2721 100%);border:2px solid #a9e8c3;box-shadow:0 4px 10px #021612b0,0 0 14px #72ffd74d;transform:translate(var(--joy-x,0px),var(--joy-y,0px));pointer-events:none}
+#mobileJoystick.active{border-color:#d0ffd3;box-shadow:0 0 28px #6dfb9b65}
+@media (pointer:coarse),(max-width:780px){#mobileJoystick{display:flex}}
+#battleEnvironment{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:0}
+.battle-arena .battle-unit,.battle-arena .battle-message{z-index:2}
+.battle-screen .battle-unit img{image-rendering:pixelated;object-fit:contain}
+.battle-screen .battle-unit:not(.dummy-unit) img{height:clamp(85px,33dvh,222px);width:100%;max-width:210px}
+.battle-screen .hero-unit{top:66%}.battle-screen .jenna-battle-unit{top:27%}
+@media(orientation:landscape) and (max-height:530px){#mobileJoystick{width:100px;height:100px}#joystickKnob{width:44px;height:44px}.battle-screen .battle-unit:not(.dummy-unit) img{height:clamp(70px,28dvh,125px)}}

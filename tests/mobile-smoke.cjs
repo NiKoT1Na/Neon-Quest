@@ -16,7 +16,7 @@ const path = require('node:path');
  assert.equal(await page.locator('#exploreCanvas').getAttribute('width'),'960');
  const canvas=page.locator('#exploreCanvas');
  const bounds=await canvas.boundingBox();
- const point=await page.evaluate(()=>({x:dummyX-cameraX,y:dummyY-cameraY-30}));
+ const point={x:480+(890/50-10.1)*960/23.4,y:270+(440/50-9.25)*.67*540/(23.4*540/960)-40};
  const at=(x,y)=>({x:bounds.x+bounds.width*x/960,y:bounds.y+bounds.height*y/540});
  await page.mouse.click(...Object.values(at(point.x,point.y)));
  assert.equal(await page.locator('#dummyEditorOverlay').isVisible(),true);
@@ -27,7 +27,7 @@ const path = require('node:path');
  await page.locator('#dummyEditorClose').tap();
  if(process.env.SCREENSHOTS) await page.screenshot({path:'/tmp/neon-world.png'});
  // Touch D-pad is present. Keyboard drives exact reproducible path.
- const up=page.locator('[data-move=w]');assert(await up.isVisible());
+ const joystick=page.locator('#mobileJoystick');assert(await joystick.isVisible());
  await page.keyboard.down('d');await page.waitForTimeout(1260);await page.keyboard.up('d');
  await page.keyboard.down('w');await page.waitForTimeout(750);await page.keyboard.up('w');
  await page.locator('#mobileInteract').tap();
