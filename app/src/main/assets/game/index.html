@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#090617" name="theme-color"/>
+<title>Retro.Ph4ntom — Neon Quest</title>
+
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<section aria-label="Pantalla de título. Pulsa cualquier tecla para comenzar" class="title-screen" id="titleScreen" tabindex="0">
+<div aria-hidden="true" class="title-bg"></div>
+<div class="title-content">
+<img alt="Neon Quest" class="title-logo" draggable="false" src="assets/art-05.webp"/>
+<p class="press-any-key">TOCA PARA COMENZAR</p>
+<div class="title-subline">RETRO.PH4NTOM · NEON QUEST</div>
+</div>
+</section>
+<section aria-labelledby="selectTitle" aria-modal="true" class="select-screen" id="selectScreen" role="dialog">
+<div class="select-wrap">
+<div class="kicker">RETRO.PH4NTOM PRESENTA</div>
+<h1 class="title" id="selectTitle">ELIGE A TU HÉROE</h1>
+<p class="subtitle">La Apertura cambió el mundo. ¿Desde qué mirada comenzarás a descubrirlo?</p>
+<div class="selection-stage">
+<div class="character-grid">
+<article class="character-card active" data-character-card="phantom">
+<div class="portrait-frame"><img alt="Retrato de Ph4ntom" class="portrait" src="assets/sprite-06.png"/></div>
+<div class="character-name">PH4NTOM</div><div class="character-role">CONJURADOR DEL VACÍO</div>
+<p class="character-desc">Un joven marcado por una energía que desafía las leyes conocidas.</p>
+<button class="select-btn" data-select-character="phantom">COMENZAR CON PH4NTOM</button>
+</article>
+<article class="character-card" data-character-card="karen">
+<div class="portrait-frame"><img alt="Retrato de Karen" class="portrait" src="assets/sprite-07.png"/></div>
+<div class="character-name">KAREN</div><div class="character-role">COMBATIENTE ÁGIL</div>
+<p class="character-desc">Una luchadora veloz que convierte precisión y reflejos en su ventaja.</p>
+<button class="select-btn" data-select-character="karen">COMENZAR CON KAREN</button>
+</article>
+</div>
+<aside aria-label="Vista ampliada del personaje" aria-live="polite" class="hover-preview" id="hoverPreview">
+<div class="preview-hint">PASA EL CURSOR SOBRE UN PERSONAJE<br/>PARA VER SU SPRITE AMPLIADO</div>
+<div class="preview-character" id="previewCharacter">
+<img alt="" class="preview-sprite" id="previewSprite" src=""/>
+<div class="preview-name" id="previewName"></div>
+<div class="preview-role" id="previewRole"></div>
+</div>
+</aside>
+</div>
+<div class="select-footer">DOS CAMINOS · UN MUNDO AL BORDE DEL ABISMO</div>
+</div>
+</section>
+<section aria-label="Introducción de la historia" class="intro-screen" id="introScreen">
+<div class="intro-background"></div><div class="intro-vignette"></div>
+<div class="intro-top"><div class="intro-brand">RETRO.PH4NTOM // NEON QUEST</div><button class="skip-btn" id="skipIntro">OMITIR INTRO ⏭</button></div>
+<div class="crawl-window"><div class="crawl" id="crawlText">
+<p class="year-line">Año 22<span class="year-red">xx</span></p>
+<p>En el Siglo XXIII, la humanidad conquistó la tecnología, convirtió la naturaleza en mercancía y creyó que podía explotar el planeta hasta sus últimas consecuencias.</p>
+<p>Se equivocó.</p>
+<p>Las megacorporaciones dominan ciudades verticales donde las élites respiran aire purificado y los barrios inferiores sobreviven entre contaminación, prótesis industriales y mercados clandestinos. Fuera de sus murallas, la naturaleza agoniza… aunque en ciertos territorios comienza a crecer de maneras imposibles.</p>
+<p>Entonces ocurrió la Apertura.</p>
+<p>Desde las profundidades surgieron criaturas que no encajaban en ninguna clasificación científica. Los dragones se convirtieron en armas. Los demonios comenzaron a aparecer en zonas contaminadas por una energía desconocida. Y algunos jóvenes desarrollaron capacidades que desafiaban las leyes de la física.</p>
+<p>Las corporaciones llamaron a todo aquello una crisis de seguridad.</p>
+<p>Los supervivientes empezaron a llamarlo el fin del mundo.</p>
+<p>Pero quizá ninguna de las dos cosas sea cierta.</p>
+<p class="last-line">La gran pregunta de Neon Quest no es solamente cómo sobrevivirá la humanidad. Es si merece reconstruir el mundo que destruyó… y quién tendrá el poder de decidir qué significa reconstruirlo.</p>
+</div></div><div class="cinematic-controls"><span id="introProgress"></span><button id="nextIntro">SIGUIENTE →</button></div>
+</section>
+<section aria-label="Historia del personaje seleccionado" class="character-story-screen" data-character="phantom" id="characterStoryScreen">
+<div aria-hidden="true" class="character-story-background"></div>
+<div class="intro-top"><div class="intro-brand" id="characterStoryBrand">RETRO.PH4NTOM // HISTORIA DEL PERSONAJE</div><button class="skip-btn" id="skipCharacterStory">OMITIR HISTORIA ⏭</button></div>
+<div class="crawl-window"><div class="crawl" id="characterStoryCrawl"></div></div><div class="cinematic-controls"><span id="storyProgress"></span><button id="nextStory">SIGUIENTE →</button></div>
+</section>
+<section aria-label="Exploración de prueba" class="prototype-screen" id="exploreScreen" style="display:none">
+  <div class="prototype-top"><span>NEON QUEST · CAMPO DE ENTRENAMIENTO</span><span class="desktop-keys">W A S D · MOVER</span><span id="worldParty">PARTY · 1</span></div>
+  <div class="world-viewport"><canvas id="exploreCanvas" width="960" height="540" aria-label="Ph4ntom se mueve hacia un dummy de entrenamiento"></canvas></div>
+  <div class="world-actions"><button type="button" class="mobile-interact" id="mobileInteract" aria-label="Interactuar con Jenna">✦ INTERACTUAR</button>
+  <button type="button" class="join-toggle" id="joinToggle" aria-pressed="false" hidden>JOIN: OFF</button></div>
+  <div class="join-notice" id="joinNotice" role="status" aria-live="polite" hidden>Jenna se ha unido a tu party</div>
+  <div class="mobile-dpad" id="mobileDpad" aria-label="Controles táctiles de movimiento">
+    <button type="button" class="dpad-btn dpad-up" data-move="w" aria-label="Mover arriba">▲</button>
+    <button type="button" class="dpad-btn dpad-left" data-move="a" aria-label="Mover izquierda">◀</button>
+    <button type="button" class="dpad-btn dpad-down" data-move="s" aria-label="Mover abajo">▼</button>
+    <button type="button" class="dpad-btn dpad-right" data-move="d" aria-label="Mover derecha">▶</button>
+  </div>
+  <div class="prototype-help">Acércate a Jenna para reclutarla. Toca al Dummy para editarlo; acércate para combatir.</div>
+  <section class="dummy-editor-overlay" id="dummyEditorOverlay" role="dialog" aria-modal="true" aria-labelledby="dummyEditorTitle" hidden>
+    <div class="dummy-editor-panel">
+      <div class="dummy-editor-head"><h2 id="dummyEditorTitle">DUMMY // CONFIGURACIÓN</h2><button type="button" class="dummy-editor-close" id="dummyEditorClose">CERRAR ✕</button></div>
+      <div class="dummy-editor-grid">
+        <section class="dummy-editor-section"><h3>ESTADÍSTICAS BASE (0–20)</h3>
+          <label class="dummy-field">Daño <input type="number" min="0" max="20" step="1" data-dummy-stat="damage" id="dummyStatDamage"></label>
+          <label class="dummy-field">Vida <input type="number" min="0" max="20" step="1" data-dummy-stat="health" id="dummyStatHealth"></label>
+          <label class="dummy-field">Defensa <input type="number" min="0" max="20" step="1" data-dummy-stat="defense" id="dummyStatDefense"></label>
+          <label class="dummy-field">Velocidad <input type="number" min="0" max="20" step="1" data-dummy-stat="speed" id="dummyStatSpeed"></label>
+          <label class="dummy-field">Magia <input type="number" min="0" max="20" step="1" data-dummy-stat="magic" id="dummyStatMagic"></label>
+          <label class="dummy-field">Karma <input type="number" min="0" max="20" step="1" data-dummy-stat="karma" id="dummyStatKarma"></label>
+        </section>
+        <section class="dummy-editor-section"><h3>PUNTOS DE VIDA</h3>
+          <label class="dummy-field">PV actuales <input type="number" min="0" step="1" id="dummyCurrentHp"></label>
+          <label class="dummy-field">PV máximos <input type="number" min="1" step="1" id="dummyMaxHp"></label>
+          <div class="dummy-editor-stats" id="dummyEffectiveStats" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="dummy-editor-actions"><button type="button" id="dummyHeal">CURAR COMPLETAMENTE</button><button type="button" id="dummyReset">RESTABLECER VALORES</button></div>
+      <div class="dummy-editor-status" id="dummyEditorStatus" role="status" aria-live="polite">Los cambios se aplican a la partida actual.</div>
+    </div>
+  </section>
+</section>
+<section aria-label="Combate de prueba" class="prototype-screen battle-screen" id="battleScreen" style="display:none">
+  <div class="prototype-top"><span>ENCUENTRO · DUMMY</span><span id="roundLabel">RONDA 1</span></div>
+  <div class="battle-layout">
+  <div class="battle-arena" id="battleArena">
+    <div class="battle-unit hero-unit active-turn" id="phantomBattleUnit"><img id="battleHeroSprite" alt="Ph4ntom ejecutando un ataque básico"/><div class="battle-unit-name">PH4NTOM</div><div class="battle-hp-text" id="heroHpText">950 / 950</div><div class="battle-hp"><span id="heroHpBar"></span></div><div class="turn-tag">TURNO</div></div>
+    <div class="battle-unit jenna-battle-unit" id="jennaBattleUnit" hidden><img id="battleJennaSprite" alt="Jenna, arquera de fuego"/><div class="battle-unit-name">JENNA</div><div class="battle-hp-text" id="jennaHpText">850 / 850</div><div class="battle-hp"><span id="jennaHpBar"></span></div><div class="turn-tag">TURNO</div></div>
+    <div class="battle-vs">VS</div>
+    <div class="battle-unit dummy-unit" id="dummyUnit"><img id="dummyBattleSprite" class="dummy-battle-avatar" alt="Dummy de entrenamiento: avatar mafioso pixel art"><div class="battle-unit-name">DUMMY</div><div class="battle-hp dummy-hp"><span id="dummyHpBar"></span></div><div class="dummy-hp-text" id="dummyHpText">100 / 100</div></div>
+    <div class="battle-message" id="battleMessage">Un objetivo de entrenamiento bloquea el camino.</div>
+  </div>
+  <aside class="combat-history" aria-label="Historial del combate">
+    <div class="combat-history-head"><span class="history-pulse"></span><div><div class="combat-history-title">HISTORIAL</div><div class="combat-history-subtitle">REGISTRO DE COMBATE</div></div><span class="history-count" id="historyCount">0</span></div>
+    <div class="combat-history-list" id="combatHistoryList" role="log" aria-live="polite" aria-relevant="additions text"><div class="history-empty" id="historyEmpty">Las acciones del combate aparecerán aquí…</div></div>
+    <div class="combat-history-foot"><span>◆ NEON QUEST</span><span>EN VIVO</span></div>
+  </aside>
+  </div>
+  <button id="restartRun" hidden>INICIAR NUEVA PARTIDA</button>
+  <div class="battle-menu" aria-label="Opciones de combate">
+    <button id="battleAttack">ATAQUE</button><button id="battleBlock">BLOQUEO</button><button id="battlePower">PODER</button><button id="battleItem">ITEM</button><button id="battleFlee">HUIR</button>
+  </div>
+  <div class="prototype-help">Elige una acción. Poder, item y huir aún no están disponibles.</div>
+</section>
+<section aria-labelledby="endTitle" class="end-screen" id="endScreen">
+<div class="end-wrap"><div class="kicker">FIN DE LA INTRODUCCIÓN</div><h1 class="title" id="endTitle">NEON QUEST</h1><img alt="Personaje seleccionado" class="end-portrait" id="chosenPortrait"/><p class="end-copy">El prólogo está completo. La aventura continuará con una estructura de RPG por turnos. Por ahora, el viaje apenas comienza.</p><div class="end-actions"><button id="backToSelect">VOLVER A SELECCIÓN</button></div><div class="select-footer">RETRO.PH4NTOM · UNA HISTORIA DE NIKO</div></div>
+</section>
+
+
+
+<img id="dummyAvatarAsset" alt="" aria-hidden="true" style="display:none" src="assets/dummy-full.webp">
+<script src="game.js"></script>
+<div id="rotateHint"><strong>Gira tu teléfono</strong><span>Neon Quest se juega en vertical.</span></div>
+</body></html>

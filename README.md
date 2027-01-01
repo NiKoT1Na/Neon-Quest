@@ -17,3 +17,6 @@ Proyecto Android nativo (Java/WebView), sin conexión requerida. JDK 17, Gradle 
 
 ## Alcance actual
 Ruta jugable de Ph4ntom, reclutamiento de Jenna, combate de entrenamiento, historial y persistencia de PV en la sesión. La historia de Karen existe, su ruta jugable sigue pendiente. Poder, item y huir no están disponibles. No se han añadido hechizos, niveles, guardado entre sesiones ni canon narrativo nuevo.
+
+## Validación
+`node tests/combat-core.cjs` comprueba las curvas, los perfiles, el multiplicador, el bloqueo y la elegibilidad de iniciativa. `tests/mobile-smoke.cjs` contiene una prueba de integración con Playwright: instalar Playwright y su Chromium antes de ejecutarla. La compilación Android se ejecuta mediante Actions.
