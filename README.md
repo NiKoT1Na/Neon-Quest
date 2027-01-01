@@ -1,0 +1,19 @@
+# Retro.Ph4ntom — Neon Quest
+
+Prototipo RPG 2D, edición móvil vertical. El motor deriva del HTML maestro original (revisión 57); se separaron interfaz, estilos, código y recursos sin duplicar el combate.
+
+## Probar en navegador
+Abrir el archivo `app/src/main/assets/game/index.html` o servir esa carpeta con `python3 -m http.server 8000`. En teclado: WASD o flechas, espacio para interactuar. En móvil: controles táctiles, orientación vertical.
+
+## Android
+Proyecto Android nativo (Java/WebView), sin conexión requerida. JDK 17, Gradle 8.9 y Android SDK 35. Ejecutar `gradle :app:assembleDebug` o abrir en Android Studio. APK de prueba en `app/build/outputs/apk/debug/app-debug.apk`. El workflow Android APK compila el artefacto de depuración. No es una firma de distribución comercial.
+
+## Estructura
+- `app/src/main/assets/game/index.html`: pantallas.
+- `game.css` y `mobile.css`: presentación, animaciones y retrato.
+- `game.js`: lógica original de estadísticas, combate, iniciativa, party y editor del dummy.
+- `assets/`: ilustraciones y sprites del proyecto optimizados para móvil.
+- `app/src/main/java/`: contenedor Android, orientación portrait.
+
+## Alcance actual
+Ruta jugable de Ph4ntom, reclutamiento de Jenna, combate de entrenamiento, historial y persistencia de PV en la sesión. La historia de Karen existe, su ruta jugable sigue pendiente. Poder, item y huir no están disponibles. No se han añadido hechizos, niveles, guardado entre sesiones ni canon narrativo nuevo.
