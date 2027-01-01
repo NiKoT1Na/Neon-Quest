@@ -9,6 +9,7 @@
 
 <link rel="stylesheet" href="game.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="landscape.css">
 </head>
 <body>
 <section aria-label="Pantalla de título. Pulsa cualquier tecla para comenzar" class="title-screen" id="titleScreen" tabindex="0">
@@ -73,8 +74,8 @@
 <div class="crawl-window"><div class="crawl" id="characterStoryCrawl"></div></div><div class="cinematic-controls"><span id="storyProgress"></span><button id="nextStory">SIGUIENTE →</button></div>
 </section>
 <section aria-label="Exploración de prueba" class="prototype-screen" id="exploreScreen" style="display:none">
-  <div class="prototype-top"><span>NEON QUEST · CAMPO DE ENTRENAMIENTO</span><span class="desktop-keys">W A S D · MOVER</span><span id="worldParty">PARTY · 1</span></div>
-  <div class="world-viewport"><canvas id="exploreCanvas" width="960" height="540" aria-label="Ph4ntom se mueve hacia un dummy de entrenamiento"></canvas></div>
+  <div class="prototype-top"><span>CLARO DE NEÓN</span><span class="desktop-keys">W A S D · MOVER</span><span id="worldParty">PARTY · 1</span><span id="worldHp">PV</span></div>
+  <div class="world-viewport"><canvas id="exploreCanvas" width="960" height="540" aria-label="Claro de Neón: mapa de exploración"></canvas></div>
   <div class="world-actions"><button type="button" class="mobile-interact" id="mobileInteract" aria-label="Interactuar con Jenna">✦ INTERACTUAR</button>
   <button type="button" class="join-toggle" id="joinToggle" aria-pressed="false" hidden>JOIN: OFF</button></div>
   <div class="join-notice" id="joinNotice" role="status" aria-live="polite" hidden>Jenna se ha unido a tu party</div>
@@ -84,7 +85,7 @@
     <button type="button" class="dpad-btn dpad-down" data-move="s" aria-label="Mover abajo">▼</button>
     <button type="button" class="dpad-btn dpad-right" data-move="d" aria-label="Mover derecha">▶</button>
   </div>
-  <div class="prototype-help">Acércate a Jenna para reclutarla. Toca al Dummy para editarlo; acércate para combatir.</div>
+  <div class="prototype-help world-objective" id="worldObjective">Encuentra a Jenna</div>
   <section class="dummy-editor-overlay" id="dummyEditorOverlay" role="dialog" aria-modal="true" aria-labelledby="dummyEditorTitle" hidden>
     <div class="dummy-editor-panel">
       <div class="dummy-editor-head"><h2 id="dummyEditorTitle">DUMMY // CONFIGURACIÓN</h2><button type="button" class="dummy-editor-close" id="dummyEditorClose">CERRAR ✕</button></div>
@@ -114,7 +115,7 @@
   <div class="battle-arena" id="battleArena">
     <div class="battle-unit hero-unit active-turn" id="phantomBattleUnit"><img id="battleHeroSprite" alt="Ph4ntom ejecutando un ataque básico"/><div class="battle-unit-name">PH4NTOM</div><div class="battle-hp-text" id="heroHpText">950 / 950</div><div class="battle-hp"><span id="heroHpBar"></span></div><div class="turn-tag">TURNO</div></div>
     <div class="battle-unit jenna-battle-unit" id="jennaBattleUnit" hidden><img id="battleJennaSprite" alt="Jenna, arquera de fuego"/><div class="battle-unit-name">JENNA</div><div class="battle-hp-text" id="jennaHpText">850 / 850</div><div class="battle-hp"><span id="jennaHpBar"></span></div><div class="turn-tag">TURNO</div></div>
-    <div class="battle-vs">VS</div>
+    
     <div class="battle-unit dummy-unit" id="dummyUnit"><img id="dummyBattleSprite" class="dummy-battle-avatar" alt="Dummy de entrenamiento: avatar mafioso pixel art"><div class="battle-unit-name">DUMMY</div><div class="battle-hp dummy-hp"><span id="dummyHpBar"></span></div><div class="dummy-hp-text" id="dummyHpText">100 / 100</div></div>
     <div class="battle-message" id="battleMessage">Un objetivo de entrenamiento bloquea el camino.</div>
   </div>
@@ -136,7 +137,7 @@
 
 
 
-<img id="dummyAvatarAsset" alt="" aria-hidden="true" style="display:none" src="assets/dummy-full.webp">
+<img id="dummyAvatarAsset" alt="" aria-hidden="true" style="display:none" src="assets/dummy-chibi.webp">
 <script src="game.js"></script>
-<div id="rotateHint"><strong>Gira tu teléfono</strong><span>Neon Quest se juega en vertical.</span></div>
+<div id="rotateHint"><strong>Gira tu teléfono</strong><span>Neon Quest se juega en horizontal.</span></div>
 </body></html>

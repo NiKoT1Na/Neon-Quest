@@ -1,0 +1,67 @@
+/* Neon Quest — landscape exploration and JRPG presentation. */
+:root{--rpg-ink:#071312;--rpg-border:#80b4a3;--rpg-gold:#eed79e}
+#exploreScreen{background:#071312;display:flex;isolation:isolate;padding:0!important;gap:0!important;overflow:hidden}
+#exploreScreen .world-viewport{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;max-height:none}
+#exploreScreen .world-viewport canvas{display:block;max-width:100%;max-height:100%;width:min(100vw,calc(100dvh * 16 / 9));height:auto;aspect-ratio:16/9;border:0;border-radius:0;box-shadow:none;image-rendering:pixelated;touch-action:none;object-fit:fill}
+#exploreScreen .prototype-top{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));justify-content:flex-start;gap:8px;pointer-events:none}
+#exploreScreen .prototype-top span{font-size:clamp(10px,1.2vw,14px);letter-spacing:.035em;background:#0b1b1bea;border:1px solid #608978;border-radius:5px;color:#d7f6e9;padding:7px 10px;box-shadow:0 2px 0 #040909}
+#exploreScreen .prototype-top span:first-child{color:var(--rpg-gold);font-size:clamp(12px,1.4vw,16px)}
+#exploreScreen .prototype-top #worldHp{margin-left:auto}
+#exploreScreen .world-objective{position:absolute;z-index:2;top:49px;left:12px;max-width:65%;padding:7px 11px;background:#102421c9;border-left:3px solid #e5c87b;text-align:left;color:#f3e2b6;font-size:12px;pointer-events:none}
+#exploreScreen .world-actions{position:absolute;z-index:3;right:max(15px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:auto;display:flex;align-items:flex-end;flex-direction:column;gap:8px}
+#exploreScreen .world-actions button{flex:none;min-width:104px;min-height:42px;padding:11px 14px;border:1px solid #81baa8;background:#0c2523e8;box-shadow:inset 0 0 0 2px #163d35,0 3px 0 #061211;color:#e0fff1;letter-spacing:.06em}
+#exploreScreen .world-actions .mobile-interact{border-radius:50%;width:78px;height:78px;min-width:78px;padding:6px;font-size:10px;color:#fff5ce;border-color:#dec995;background:radial-gradient(circle,#315b48e8,#0b2522e8);box-shadow:inset 0 0 0 3px #b69c5655,0 4px 0 #081612}
+#exploreScreen .world-actions .join-toggle[hidden]{display:none}
+#exploreScreen .mobile-dpad{position:absolute;z-index:3;left:max(14px,env(safe-area-inset-left));bottom:max(17px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:4px}
+#exploreScreen .dpad-btn{min-width:0;min-height:0;background:#0d2726c9;border:1px solid #91c1ad;color:#e0fff3;border-radius:7px;box-shadow:0 2px 0 #030b0c;font-size:19px}
+#exploreScreen .dpad-btn.pressed{background:#3b7761;border-color:#fff9d8}
+#exploreScreen .join-notice{z-index:5;background:#0e2521f5;border:2px solid #e9d7a0;box-shadow:0 0 24px #aadf8c66;max-width:360px;font-size:17px}
+#exploreScreen .dummy-editor-overlay{z-index:8}
+#exploreScreen .dummy-editor-panel{max-height:93dvh;max-width:680px}
+#exploreScreen .dummy-editor-grid{grid-template-columns:1fr 1fr}
+#exploreScreen .dummy-editor-head{position:sticky;top:0;background:#171426;z-index:2}
+.battle-screen{background:#0b1719!important;padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;gap:6px!important}
+.battle-screen .prototype-top{color:#b5ddca;letter-spacing:.06em;min-height:25px}
+.battle-screen #roundLabel{color:var(--rpg-gold);border-color:#547d6d;background:#152a27}
+.battle-screen .battle-layout{grid-template-columns:minmax(0,1fr) minmax(160px,23%);grid-template-rows:minmax(0,1fr);overflow:hidden;gap:7px;flex:1;min-height:0}
+.battle-screen .battle-layout .battle-arena{min-height:0;height:100%;background:linear-gradient(180deg,#05101712,#071b1744),url('assets/forest-battle.webp') center 65%/cover;border:1px solid #759f86;border-radius:5px;box-shadow:inset 0 0 20px #08171455;overflow:hidden}
+.battle-screen .battle-unit{width:24%;gap:4px;min-width:0;justify-content:flex-end;position:absolute;transform:translate(-50%,-50%)}
+.battle-screen .hero-unit{left:24%;top:67%}
+.battle-screen .jenna-battle-unit{left:39%;top:29%;z-index:2}
+.battle-screen .dummy-unit{left:76%;right:auto;top:55%}
+.battle-screen .dummy-unit.hit{transform:translate(-47%,-50%)}
+.battle-screen .dummy-unit.critical-hit{transform:translate(-47%,-50%) scale(1.04)}
+.battle-screen .battle-unit img{width:min(100%,152px);height:clamp(60px,25dvh,190px);object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 3px #05110b99);margin:0}
+.battle-screen .battle-unit.active-turn{filter:drop-shadow(0 0 8px #f3d97f88)}
+.battle-screen .battle-unit.active-turn .battle-unit-name{color:#fff4bc}
+.battle-screen .battle-unit-name{font-size:clamp(10px,1.5vw,14px);color:#effce8;text-shadow:1px 2px #08120b}
+.battle-screen .battle-hp-text,.battle-screen .dummy-hp-text{font-size:clamp(9px,1.2vw,12px);color:#fff;background:#0b1c1bbd;padding:2px 5px;border-radius:2px;margin:0}
+.battle-screen .battle-hp{height:6px;width:88%;background:#142923;border-color:#719781}
+.battle-screen .battle-hp span{background:linear-gradient(90deg,#5fbe70,#c1ec8e)}
+.battle-screen .dummy-hp span{background:linear-gradient(90deg,#d55b4d,#f5b86d)}
+.battle-screen .turn-tag{font-size:9px;color:#fff0a6;background:#17352d;padding:2px 5px;border-radius:3px}
+.battle-screen .battle-message{bottom:4px;left:6px;right:6px;padding:6px 8px;min-height:28px;background:#091a16e5;border-color:#769584;color:#edffe5;font-size:clamp(10px,1.5vw,13px);border-radius:4px;line-height:1.25}
+.battle-screen .combat-history{min-height:0;max-height:none;background:#0c1d1cf5;border:1px solid #638676;border-radius:5px}
+.battle-screen .combat-history-head{background:#203a31;border-color:#547565;padding:7px 8px}
+.battle-screen .combat-history-title{font-size:11px}
+.battle-screen .combat-history-subtitle,.battle-screen .combat-history-foot{display:none}
+.battle-screen .combat-history-list{padding:6px;gap:4px}
+.battle-screen .history-entry{background:#102521;border-color:#385c4b;font-size:11px;color:#d0e8d8;padding:6px 7px}
+.battle-screen .history-turn{color:#a8c59b}
+.battle-screen .battle-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(760px,100%);flex-shrink:0}
+.battle-screen .battle-menu button{grid-column:auto;min-height:39px;padding:7px 5px;font-size:clamp(10px,1.4vw,13px);background:linear-gradient(180deg,#294a3d,#162e24);border-color:#6b9781;border-radius:4px}
+.battle-screen .battle-menu button:first-child{border-color:#e4ca86;color:#fff1b8;background:linear-gradient(180deg,#426b4f,#254135)}
+.battle-screen .battle-menu button:nth-child(2){border-color:#8fc3ce;color:#ccf9ff;background:linear-gradient(180deg,#2c6265,#203d46)}
+.battle-screen .prototype-help{display:none}
+@media(orientation:landscape) and (max-height:530px){
+ .title-content{gap:8px;padding:0}.title-logo{max-height:53dvh;width:65vw}.title-subline{margin:0}.press-any-key{padding:9px 20px;font-size:13px}
+ .select-screen{padding:8px 14px;align-items:center}.select-wrap{max-width:850px}.select-screen .kicker,.select-footer{display:none}.title{font-size:22px}.subtitle{font-size:11px;margin:4px 0 10px}
+ .selection-stage{display:flex;flex-direction:row;gap:12px}.character-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.character-card{grid-template-columns:68px 1fr;min-height:131px;padding:8px;gap:4px 8px}.portrait-frame,.portrait{height:104px;width:65px}.character-name{font-size:15px}.character-role{font-size:9px}.character-desc{font-size:10px}.select-btn{min-height:34px;font-size:9px;padding:6px 4px}.hover-preview{display:none!important}
+ .cinematic-pages{width:min(72%,750px)!important;bottom:20%!important;font-size:clamp(15px,3.8vh,23px)!important}
+ .cinematic-controls{bottom:10px}.cinematic-controls button{min-height:34px;padding:7px 13px}
+ .battle-screen .battle-unit img{height:clamp(53px,22dvh,120px)}
+ .battle-screen .battle-unit{gap:2px}.battle-screen .battle-message{font-size:11px}
+ .battle-screen .battle-menu button{min-height:38px}
+}
+#rotateHint{display:none!important}
+@media(orientation:portrait) and (pointer:coarse){#rotateHint{position:fixed;inset:0;z-index:1000;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#071a1c;color:#addac7}#rotateHint strong{font-size:24px;color:#fff4d4}}
