@@ -23,8 +23,8 @@ function create(canvas,battle=false){
  // Winding stone walkway; individually modeled cobbles.
  for(let i=0;i<55;i++){const x=2+i*.44,z=10.8-4.9*Math.sin(i/54*Math.PI*.72);for(let j=-2;j<=2;j++){box(x+(rand()-.5)*.08,-.065,z+j*.43+(rand()-.5)*.08,.43,.09+rand()*.024,.40,rgb(j%2?'8a8f87':'77897d'),2,(rand()-.5)*.13)}}
  // Water surface and bank, physically located at the existing collision zone.
- sphere(22.7,-.12,11.65,2.7,.18,2.1,rgb('244e48'),0,4,25);
- quad([20.4,.06,10.0],[20.4,.06,13.5],[25.0,.06,13.5],[25.0,.06,10.0],rgb('157d88'),5);
+ sphere(22.7,-.28,11.65,2.7,.18,2.1,rgb('244e48'),0,4,25);
+ for(let i=0;i<40;i++){const a=i*Math.PI/20,b=(i+1)*Math.PI/20;tri([22.7,.10,11.65],[22.7+2.4*Math.cos(b),.10,11.65+1.82*Math.sin(b)],[22.7+2.4*Math.cos(a),.10,11.65+1.82*Math.sin(a)],rgb('157d88'),5)}
  for(let i=0;i<28;i++){const a=i*Math.PI/14;const x=22.7+2.55*Math.cos(a),z=11.7+1.97*Math.sin(a);sphere(x,.06,z,.37,.24,.30,STONE,4,4,6)}
  function tree(x,z,scale=1){cone(x,0,z,.39*scale,.15*scale,3.8*scale,BARK,3,9);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;cone(x+Math.cos(a)*.23*scale,0,z+Math.sin(a)*.23*scale,.16*scale,.04*scale,.65*scale,BARK,3,6)}const cols=['194f43','2c7252','387d5d','245d50','569766'];for(let i=0;i<7;i++){const a=i*2.4,r=i?(.55+rand()*.4)*scale:0;const yy=(3.2+rand()*1.25)*scale;sphere(x+Math.cos(a)*r,yy,z+Math.sin(a)*r,1.25*scale,1.06*scale,1.04*scale,rgb(cols[i%cols.length]),0,5,8)}}
  for(let i=0;i<28;i++)tree(-1+rand()*29,-1+rand()*4.5,.8+rand()*.75);
@@ -60,7 +60,7 @@ function create(canvas,battle=false){
 /* CPU projection of the same 3D mesh for browsers without a GPU context. */
 function software(canvas,battle,verts){
  const ctx=canvas.getContext('2d');if(!ctx)return null;
- const back=document.createElement('canvas');back.width=W;back.height=H;const bg=back.getContext('2d');
+ const back=document.createElement('canvas');back.width=1920;back.height=1080;const BW=back.width,BH=back.height,bg=back.getContext('2d');
  let cx=12,cz=7,spanX=23.4,spanY=13.1625,cacheX=Infinity,cacheZ=Infinity,dirty=true;
  const material=new Image(),ground=document.createElement('canvas');ground.width=ground.height=512;let groundPattern=null;const patterns={};
  material.onload=()=>{const g=ground.getContext('2d');g.drawImage(material,0,0,material.naturalWidth/2,material.naturalHeight/2,0,0,512,512);groundPattern=bg.createPattern(ground,'repeat');for(let m=1;m<=4;m++){const tile=document.createElement('canvas');tile.width=tile.height=256;tile.getContext('2d').drawImage(material,(m-1)%2*material.naturalWidth/2,Math.floor((m-1)/2)*material.naturalHeight/2,material.naturalWidth/2,material.naturalHeight/2,0,0,256,256);const pat=bg.createPattern(tile,'repeat');if(pat?.setTransform)pat.setTransform(new DOMMatrix().scale(m===3?.3:.21));patterns[m]=pat;}dirty=true};
@@ -77,18 +77,18 @@ function software(canvas,battle,verts){
  faces.push({v,c,depth,mat})
  }
  faces.sort((a,b)=>a.depth-b.depth);
- function redraw(){const k=W/spanX,ky=H/spanY;bg.fillStyle='#244b3d';bg.fillRect(0,0,W,H);
- if(groundPattern){bg.save();bg.translate(W/2-cx*k,H/2-cz*P*ky);bg.scale(k/180,P*ky/180);bg.fillStyle=groundPattern;bg.fillRect((cx-spanX/2)*180,(cz-spanY/(2*P))*180,spanX*180,spanY/P*180);bg.restore();bg.fillStyle='#214d2730';bg.fillRect(0,0,W,H)}
- for(const f of faces){const p=f.v.map(([x,y,z])=>({x:W/2+(x-cx)*k,y:H/2+((z-cz)*P-y*Q)*ky}));if(p.every(a=>a.x<-2)||p.every(a=>a.x>W+2)||p.every(a=>a.y<-2)||p.every(a=>a.y>H+2))continue;
+ function redraw(){const k=W/spanX,ky=H/spanY;cacheX=13;cacheZ=8;bg.fillStyle='#244b3d';bg.fillRect(0,0,BW,BH);
+ if(groundPattern){bg.save();bg.translate(BW/2-cacheX*k,BH/2-cacheZ*P*ky);bg.scale(k/180,P*ky/180);bg.fillStyle=groundPattern;bg.fillRect((cacheX-BW/(2*k))*180,(cacheZ-BH/(2*P*ky))*180,BW/k*180,BH/(P*ky)*180);bg.restore();bg.fillStyle='#214d2730';bg.fillRect(0,0,BW,BH)}
+ for(const f of faces){const p=f.v.map(([x,y,z])=>({x:BW/2+(x-cacheX)*k,y:BH/2+((z-cacheZ)*P-y*Q)*ky}));if(p.every(a=>a.x<-2)||p.every(a=>a.x>BW+2)||p.every(a=>a.y<-2)||p.every(a=>a.y>BH+2))continue;
  bg.beginPath();bg.moveTo(p[0].x,p[0].y);bg.lineTo(p[1].x,p[1].y);bg.lineTo(p[2].x,p[2].y);bg.closePath();bg.fillStyle=f.c;bg.fill();const detail=patterns[f.mat]||(f.mat===0&&f.v[0][1]>1.5?patterns[1]:null);if(detail){bg.globalAlpha=f.mat===0?.34:.72;bg.fillStyle=detail;bg.fill();bg.globalAlpha=1;}
  // A subpixel edge closes the tiny raster seams between adjacent triangles.
  bg.strokeStyle=f.c;bg.lineWidth=.25;bg.stroke();
  }
- cacheX=cx;cacheZ=cz;dirty=false;
+ dirty=false;
  }
  function render({x,y,actors=[],time=0}={}){cx=battle?16:Math.max(10.1,Math.min(16.4,(x||300)/S));cz=battle?7:Math.max(5,Math.min(11,(y||450)/S-1.25));spanX=battle?18:23.4;spanY=spanX*H/W;
- if(dirty||Math.abs(cacheX-cx)>.015||Math.abs(cacheZ-cz)>.015)redraw();
- ctx.drawImage(back,0,0,W,H);
+ if(dirty)redraw();
+ const k=W/spanX,ky=H/spanY;ctx.drawImage(back,BW/2-W/2+(cx-cacheX)*k,BH/2-H/2+(cz-cacheZ)*P*ky,W,H,0,0,W,H);
  // Both paths use the same projected world coordinates and sprite pivot.
  for(const a of actors.slice().sort((a,b)=>a.y-b.y)){const im=a.sheet?assets?.sheets[a.sheet]:a.img;if(!im||!im.complete||!im.naturalWidth)continue;const p=project(a.x,a.y),size=(a.sheet?2.65:1.86)*W/spanX;
  ctx.fillStyle='#03170a80';ctx.beginPath();ctx.ellipse(p.x,p.y,15,5,0,0,Math.PI*2);ctx.fill();

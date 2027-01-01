@@ -98,7 +98,7 @@ const world3DCanvas=document.createElement('canvas');world3DCanvas.width=960;wor
 const world3D=globalThis.Neon3D?.create(world3DCanvas)||null;
 let battle3D=null,joy={x:0,y:0};
 function battleFrame(who,index,fallback){return globalThis.NeonSprites?.frame(who==='jenna'?'Jenna':'Nikotina',index)||fallback}
-function updateBattleEnvironment(){const c=$('battleEnvironment');if(!battle3D)battle3D=globalThis.Neon3D?.create(c,true)||null;if(battle3D){battle3D.render({time:performance.now()});c.hidden=false}else c.hidden=true}
+function updateBattleEnvironment(){const c=$('battleEnvironment');if(!battle3D)battle3D=globalThis.Neon3D?.create(c,true)||null;if(battle3D){battle3D.render({time:performance.now()});c.hidden=false;setTimeout(()=>{if($('battleScreen').style.display==='flex')battle3D.render({time:performance.now()})},700)}else c.hidden=true}
 
 function configureWorld(){exploreCanvas.width=WORLD.viewWidth;exploreCanvas.height=WORLD.viewHeight;heroX=WORLD.spawn.x;heroY=WORLD.spawn.y;jennaX=WORLD.jenna.x;jennaY=WORLD.jenna.y;dummyX=WORLD.dummy.x;dummyY=WORLD.dummy.y;lastWorldTime=0;updateCamera()}
 function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
@@ -111,7 +111,7 @@ function drawActor(ctx,img,x,y,height,flip=false,dim=false){if(!img||!img.comple
 function actorLabel(ctx,label,x,y,color='#d6fff1'){ctx.save();ctx.font='bold 12px monospace';ctx.textAlign='center';const w=ctx.measureText(label).width+14;ctx.fillStyle='#0b161de0';ctx.fillRect(x-w/2,y-13,w,19);ctx.strokeStyle='#87c4ad77';ctx.strokeRect(x-w/2+.5,y-12.5,w-1,18);ctx.fillStyle=color;ctx.fillText(label,x,y);ctx.restore()}
 function runExploration(time=performance.now()){
  const ctx=exploreCtx,w=exploreCanvas.width,h=exploreCanvas.height;
- const dt=lastWorldTime?clamp((time-lastWorldTime)/1000,0,.04):1/60;lastWorldTime=time;
+ const dt=lastWorldTime?clamp((time-lastWorldTime)/1000,0,.10):1/60;lastWorldTime=time;
  let moving=false;
  if(!inBattle&&!dummyEditorOpen){let dx=joy.x,dy=joy.y;if(exploreKeys.has('w'))dy--;if(exploreKeys.has('s'))dy++;if(exploreKeys.has('a'))dx--;if(exploreKeys.has('d'))dx++;if(Math.hypot(dx,dy)>.1){moving=true;globalThis.NeonAudio?.play('step');facing=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');faceLeft=dx<0;const mag=Math.max(1,Math.hypot(dx,dy)),step=186*dt;const nx=heroX+dx/mag*step,ny=heroY+dy/mag*step;if(canWalk(nx,heroY))heroX=nx;if(canWalk(heroX,ny))heroY=ny;walkFrame=Math.floor(time/120)%4}}
  updateCamera();ctx.clearRect(0,0,w,h);ctx.fillStyle='#182d32';ctx.fillRect(0,0,w,h);
@@ -137,7 +137,7 @@ function runExploration(time=performance.now()){
  exploreLoop=requestAnimationFrame(runExploration)
 }
 function interactWithJenna(){if($('exploreScreen').style.display!=='flex'||inBattle||dummyEditorOpen)return;
- if(!joinActive&&Math.hypot(heroX-jennaX,heroY-jennaY)<100){jennaGreetingUntil=exploreTick+150;if(!jennaRecruited){jennaRecruited=true;joinActive=true;globalThis.NeonAudio?.play('join');$('joinToggle').hidden=false;$('joinToggle').textContent='JOIN: ON';$('joinToggle').setAttribute('aria-pressed','true');$('joinNotice').textContent='Jenna se ha unido a tu party';$('joinNotice').hidden=false;setTimeout(()=>$('joinNotice').hidden=true,2600)}else{joinActive=true;$('joinToggle').textContent='JOIN: ON';$('joinToggle').setAttribute('aria-pressed','true')}return}
+ if(!joinActive&&Math.hypot(heroX-jennaX,heroY-jennaY)<100){jennaGreetingUntil=exploreTick+150;if(!jennaRecruited){jennaRecruited=true;joinActive=true;globalThis.NeonAudio?.play('join');$('joinToggle').hidden=false;$('joinToggle').textContent='JOIN: ON';$('joinToggle').setAttribute('aria-pressed','true');$('joinNotice').textContent='Jenna: Hola. · Jenna se ha unido a tu party';$('joinNotice').hidden=false;setTimeout(()=>$('joinNotice').hidden=true,2600)}else{joinActive=true;$('joinToggle').textContent='JOIN: ON';$('joinToggle').setAttribute('aria-pressed','true')}return}
  if(Math.hypot(heroX-dummyX,heroY-dummyY)<100){openDummyEditor();return}
  showWorldNotice('Acércate a Jenna o al Dummy para interactuar.')
 }
